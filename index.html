@@ -262,7 +262,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // ---------- 設定（スマホに保存） ----------
-const DEF = {gasUrl:'', token:'', mode:'online', maxTurns:3, listenSec:9, rate:1.05, pitch:1.0, voice:'', useFan:false, nearAuto:true, presentHours:3};
+const DEF = {gasUrl:'', token:'', mode:'online', maxTurns:3, listenSec:9, rate:1.05, pitch:1.0, voice:'', useFan:false, nearAuto:true, nearCm:60, presentHours:3};
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('x120_settings') || '{}'));
 const saveS = () => localStorage.setItem('x120_settings', JSON.stringify(S));
 
@@ -447,14 +447,14 @@ const Api = {
   async call(action, data={}){
     if (S.mode === 'offline' || !S.gasUrl) return Local.call(action, data);
     try {
-      const r = await this.post(action, data);
+      const r = await this.post(action, data, ['checkin','register','chat'].includes(action) ? 50000 : 20000);
       this.lastOk = true; UI.chips();
       Local.sync(action, r);
       return r;
     } catch(e){
       log('GAS失敗', action, String(e.message||e));
       this.lastOk = false; UI.chips();
-      if (['checkin','register','chat'].includes(action)) UI.toast('AIにつながらないため、台本モードで続けます');
+      if (['checkin','register','chat'].includes(action)) { const m = String(e.name==='AbortError' ? '時間切れ（50秒）' : (e.message||e)); UI.toast('AIにつながらないため台本モードで続けます：' + m.slice(0,60)); }
       const r = await Local.call(action, data); r.fallback = true; return r;
     }
   },
@@ -463,7 +463,14 @@ const Api = {
     try {
       const res = await fetch(S.gasUrl, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
         body: JSON.stringify(Object.assign({action, token:S.token}, data)), signal:ctl.signal, redirect:'follow'});
-      const j = await res.json();
+      const txt = await res.text();
+      let j;
+      try { j = JSON.parse(txt); }
+      catch(_) {
+        const title = (txt.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '';
+        const body = txt.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,120);
+        throw new Error(`HTMLが返ってきました（HTTP ${res.status}）「${title.trim()}」 ${body} ／ URL末尾：…${S.gasUrl.slice(-12)}`);
+      }
       if (!j.ok) throw new Error(j.error || 'GASエラー');
       return j;
     } finally { clearTimeout(t); }
@@ -739,7 +746,9 @@ const Flow = {
       else if (!this.busy) this.run('card', uid);
       else hk('beep:wait');
     } else if (line.startsWith('near:') && /^\d+$/.test(line.slice(5))){
-      if (!this.busy && S.nearAuto) this.run('near', null, +line.slice(5));
+      if (!this.busy && S.nearAuto && Date.now() > (this.quietUntil || 0)) this.run('near', null, +line.slice(5));
+    } else if (line.startsWith('near:dist=')){
+      const d = +line.slice(10); UI.toast(d < 0 ? '今の距離：測れず（4m以上か、何もない）' : `今の距離：${d} cm（反応する距離：${S.nearCm} cm）`);
     }
   },
   abort(){
@@ -848,7 +857,8 @@ const Flow = {
 
   idle(){
     this.busy = false; this.aborted = false;
-    hk('led:idle', 'face:idle', 'text:120X', 'near:on');
+    this.quietUntil = Date.now() + 8000;   // 終わった直後は、目の前の人に再び話しかけない
+    hk('led:idle', 'face:idle', 'text:120X', 'near:cm:' + S.nearCm, 'near:on');
     UI.prompt('近づくか、カードをかざすと始まります', true);
     UI.active(null);
     $('#btnStart').disabled = false;
@@ -877,6 +887,9 @@ async function renderPane(){
         <button class="btn purple small" id="aConnect">${BLE.connected?'つなぎ直す':'ESP32とつなぐ'}</button>
         <button class="btn ghost small" id="aDisconnect">切断</button></div>
         <label class="chk"><input type="checkbox" id="aNear" ${S.nearAuto?'checked':''}>人が近づいたら自動で声をかける（超音波センサー）</label>
+        <div class="row"><label class="field" style="flex:1">反応する距離（cm）：約1秒この距離より近くにいたら声をかけます。一度声をかけたら、その人が離れるまで次は話しかけません
+          <input id="aNearCm" type="number" min="15" max="200" step="5" value="${S.nearCm}"></label>
+          <button class="btn ghost small" id="aNearDist">今の距離を測る</button></div>
         <label class="chk"><input type="checkbox" id="aFan" ${S.useFan?'checked':''}>ファンを使う（配線している場合だけ）</label>
       </div>
       <div class="box"><h4>AI（GAS経由のGemini）</h4>
@@ -895,6 +908,8 @@ async function renderPane(){
     $('#aConnect').onclick = connectEsp;
     $('#aDisconnect').onclick = () => { BLE.disconnect(); setTimeout(renderPane, 500); };
     $('#aNear').onchange = e => { S.nearAuto = e.target.checked; saveS(); };
+    $('#aNearCm').onchange = e => { S.nearCm = Math.max(15, Math.min(200, +e.target.value || 60)); e.target.value = S.nearCm; saveS(); hk('near:cm:' + S.nearCm); UI.toast(`反応する距離を ${S.nearCm} cm にしました`); };
+    $('#aNearDist').onclick = () => { if (!BLE.connected) return UI.toast('ESP32とつないでから使えます'); hk('near:dist'); };
     $('#aFan').onchange = e => { S.useFan = e.target.checked; saveS(); };
     $('#aSave').onclick = () => {
       S.gasUrl = $('#aUrl').value.trim(); S.token = $('#aToken').value.trim(); S.mode = $('#aMode').value;
@@ -1066,7 +1081,7 @@ async function unlockAudio(){
     document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible') try{ await navigator.wakeLock.request('screen'); }catch(e){} }); } } catch(e){}
 }
 async function connectEsp(){
-  try { await BLE.connect(); UI.toast('ESP32とつながりました'); hk('led:idle', 'face:idle', 'near:on'); }
+  try { await BLE.connect(); UI.toast('ESP32とつながりました'); hk('led:idle', 'face:idle', 'near:cm:' + S.nearCm, 'near:on'); }
   catch(e){ UI.toast('ESP32とつながりませんでした：' + (e.message || e)); log('接続失敗', String(e)); }
   UI.chips(); if ($('#admin').classList.contains('show')) renderPane();
 }
