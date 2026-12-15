@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2E1950">
+<title>120X｜TechHub Concierge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p900:#2E1950; --p700:#4B2A7B; --p500:#8659B5; --p300:#C9B3E6; --p100:#EDE4FA;
+  --gold:#F5C518; --lav:#F8F4FF; --ink:#3D3550; --muted:#7A7190; --white:#fff;
+  --shadow:0 10px 30px rgba(75,42,123,.12); --r:20px;
+  --z0:#5B8DEF; --z1:#4FC3D9; --z2:#5CC28A; --z3:#F5C518; --z4:#B05BD6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Noto Sans JP","BIZ UDPGothic",sans-serif;color:var(--ink);background:var(--lav);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit}
+.label{font-family:Montserrat,sans-serif;font-weight:800;letter-spacing:.14em;font-size:11px;color:var(--gold);text-transform:uppercase}
+.grad{background:linear-gradient(135deg,var(--p900) 0%,var(--p700) 55%,var(--p500) 100%)}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;gap:10px;padding:10px 14px;color:#fff;position:sticky;top:0;z-index:5}
+.logo{font-family:Montserrat,sans-serif;font-weight:800;font-size:22px;letter-spacing:.04em}
+.logo small{display:block;font-size:9px;letter-spacing:.2em;color:var(--gold);font-weight:700}
+.chips{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.chip{font-size:11px;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);white-space:nowrap}
+.chip i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#aaa;margin-right:5px;vertical-align:1px}
+.chip.ok i{background:#6EE7A8}.chip.warn i{background:var(--gold)}.chip.ng i{background:#ff8a8a}
+.iconbtn{background:none;border:0;color:#fff;font-size:20px;padding:4px 6px;cursor:pointer}
+
+/* ---------- layout ---------- */
+main{padding:12px;display:grid;gap:12px;max-width:1400px;margin:0 auto;padding-bottom:110px}
+@media (min-width:900px){
+  main{grid-template-columns:1.15fr 1fr;align-items:start;grid-template-areas:"stage pipe" "meter pipe" "hist pipe"}
+  .stage{grid-area:stage}.pipeline{grid-area:pipe}.meterCard{grid-area:meter}.history{grid-area:hist}
+}
+
+/* ---------- stage (VIVANT drum style) ---------- */
+.stage{border-radius:var(--r);color:#fff;padding:18px 18px 16px;min-height:300px;display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.stage .who{display:flex;align-items:center;gap:8px}
+.stage .who .dot{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(245,197,24,.6)}
+.stage.speaking .who .dot{animation:pulse 1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,197,24,.7)}100%{box-shadow:0 0 0 14px rgba(245,197,24,0)}}
+.say{font-weight:900;font-size:clamp(22px,5.4vw,40px);line-height:1.45;margin:14px 0 10px;min-height:3em;letter-spacing:.02em;word-break:break-word}
+.say .cursor{display:inline-block;width:.5em;height:1em;background:var(--gold);vertical-align:-.12em;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.wave{display:flex;gap:4px;align-items:flex-end;height:34px;margin:4px 0 12px}
+.wave span{width:6px;border-radius:3px;background:var(--gold);height:4px;opacity:.35;transition:height .12s}
+.stage.speaking .wave span{opacity:1}
+.heard{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:10px 12px;font-size:16px;min-height:46px;display:flex;gap:10px;align-items:center}
+.heard .mic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.15)}
+.heard.listening .mic{background:var(--gold);animation:pulse 1.1s infinite}
+.heard.listening .mic svg{stroke:var(--p900)}
+.heard .txt.interim{opacity:.7}
+.prompt{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px}
+.prompt .card-ico{width:54px;height:36px;border:2px solid var(--gold);border-radius:6px;position:relative;flex:none}
+.prompt .card-ico::after{content:"";position:absolute;right:6px;top:6px;width:10px;height:8px;border-radius:2px;background:var(--gold)}
+.prompt.blink .card-ico{animation:hover 1.2s ease-in-out infinite}
+@keyframes hover{50%{transform:translateY(-6px)}}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--gold);color:var(--p900);margin-left:6px}
+
+/* ---------- pipeline ---------- */
+.pipeline{display:grid;gap:8px}
+.pcard{background:#fff;border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);border:2px solid transparent;transition:border-color .3s,transform .3s}
+.pcard.active{border-color:var(--gold);transform:translateY(-2px)}
+.pcard h3{margin:2px 0 8px;font-size:15px;color:var(--p900);font-weight:900}
+.pcard ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pcard li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.5;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.pcard li b{flex:none;font-size:11px;color:var(--p700);background:var(--p100);border-radius:6px;padding:2px 7px;margin-top:2px;min-width:64px;text-align:center}
+.pcard li code{font-family:Montserrat,monospace;font-size:12px;background:var(--p900);color:var(--gold);padding:2px 7px;border-radius:6px;margin-left:auto;flex:none}
+.pcard.ai{background:linear-gradient(180deg,#fff, #FBF8FF)}
+.arrow{height:14px;display:grid;place-items:center}
+.arrow::before{content:"";width:2px;height:14px;background:var(--p300)}
+.thinking{display:flex;align-items:center;gap:10px;color:var(--p700);font-weight:700}
+.thinking .dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--p500);margin-right:4px;animation:bounce 1s infinite}
+.thinking .dots span:nth-child(2){animation-delay:.15s}.thinking .dots span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{50%{transform:translateY(-6px);opacity:.5}}
+.decision{display:grid;gap:8px}
+.zonebig{display:flex;align-items:baseline;gap:10px}
+.zonebig .z{font-size:28px;font-weight:900;color:var(--p900)}
+.zonebig .s{font-family:Montserrat;font-weight:800;color:var(--p500)}
+.evi{display:flex;flex-wrap:wrap;gap:6px}
+.evi span{background:var(--lav);border:1px solid var(--p300);border-radius:99px;padding:2px 10px;font-size:13px}
+.muted{color:var(--muted);font-size:13px}
+
+/* ---------- meter ---------- */
+.meterCard{background:#fff;border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.meterCard h3{margin:2px 0 0;font-size:15px;color:var(--p900);font-weight:900}
+.meter svg{width:100%;max-width:440px;height:auto;display:block;margin:0 auto}
+.meterScore{text-align:center;margin-top:-6px;font-weight:900;color:var(--p900);font-size:18px}
+.meterScore span{font-family:Montserrat;font-size:30px;color:var(--p700)}
+
+/* ---------- history ---------- */
+.history{background:#fff;border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.history h3{margin:2px 0 10px;font-size:15px;color:var(--p900);font-weight:900}
+.hrow{display:grid;grid-template-columns:5.5em 1fr 4.6em;gap:8px;align-items:center;font-size:13px;margin-bottom:8px}
+.hbar{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--z0),var(--z1),var(--z2),var(--z3),var(--z4));position:relative;opacity:.85}
+.hbar i{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--p900);transform:translateX(-2px)}
+.hrow .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{color:var(--muted);font-size:13px}
+
+/* ---------- controls ---------- */
+.controls{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;background:rgba(248,244,255,.92);backdrop-filter:blur(8px);border-top:1px solid var(--p100);z-index:6}
+.btn{border:0;border-radius:99px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.btn.gold{background:var(--gold);color:var(--p900)}
+.btn.purple{background:var(--p700);color:#fff}
+.btn.ghost{background:#fff;color:var(--p700);border:1px solid var(--p300)}
+.btn.small{padding:8px 12px;font-size:13px}
+.btn:disabled{opacity:.4}
+.typed{flex:1;min-width:0;display:flex;gap:6px}
+.typed input{flex:1;min-width:0;border:1px solid var(--p300);border-radius:99px;padding:11px 14px;font-size:15px;font-family:inherit;background:#fff}
+
+/* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;z-index:20;display:none}
+.overlay.show{display:block}
+#gate{display:none;place-items:center;color:#fff;text-align:center;padding:24px}
+#gate.show{display:grid}
+#gate h1{font-family:Montserrat;font-size:64px;margin:0;letter-spacing:.04em}
+#gate p{opacity:.85;line-height:1.8}
+#gate .btns{display:grid;gap:12px;margin-top:22px;max-width:340px;margin-left:auto;margin-right:auto}
+#admin{background:var(--lav);overflow:auto}
+.admin-head{display:flex;align-items:center;padding:12px 14px;color:#fff;position:sticky;top:0;z-index:2}
+.admin-head h2{margin:0;font-size:18px}
+.tabs{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--p100);position:sticky;top:52px;z-index:2}
+.tabs button{border:0;background:var(--p100);color:var(--p700);border-radius:99px;padding:8px 14px;font-weight:700;white-space:nowrap}
+.tabs button.on{background:var(--p700);color:#fff}
+.pane{padding:14px;max-width:900px;margin:0 auto;display:grid;gap:12px;padding-bottom:60px}
+.box{background:#fff;border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);display:grid;gap:10px}
+.box h4{margin:0;color:var(--p900);font-size:15px}
+.field{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.field input,.field select,.field textarea{font-family:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--p300);color:var(--ink);background:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vcard{border:1px solid var(--p100);border-radius:14px;padding:10px 12px;display:grid;gap:8px}
+.vcard .hd{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.vcard input[type=text]{width:100%;font-size:15px;padding:8px 10px;border-radius:10px;border:1px solid var(--p300);font-family:inherit}
+.chk{display:flex;gap:6px;align-items:center;font-size:14px}
+.loglist{font-family:ui-monospace,Menlo,monospace;font-size:12px;white-space:pre-wrap;background:var(--p900);color:#EDE4FA;border-radius:14px;padding:12px;max-height:60vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--p900);color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;z-index:30;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.zsel{display:flex;flex-wrap:wrap;gap:6px}
+.zsel label{font-size:13px;display:flex;gap:4px;align-items:center;background:var(--lav);padding:4px 8px;border-radius:99px}
+</style>
+</head>
+<body>
+
+<header class="top grad">
+  <div class="logo">120X<small>TECHHUB CONCIERGE</small></div>
+  <div class="chips">
+    <span class="chip" id="chipHw"><i></i>ESP32</span>
+    <span class="chip" id="chipAi"><i></i>AI</span>
+  </div>
+  <button class="iconbtn" id="btnAdmin" aria-label="設定"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+
+<main>
+  <section class="stage grad" id="stage">
+    <div class="who"><span class="dot"></span><span class="label">120X SAYS</span><span id="modeBadge"></span></div>
+    <div class="say" id="sayText">こんにちは。TechHub受付の120Xです。</div>
+    <div class="wave" id="wave"></div>
+    <div class="heard" id="heard">
+      <div class="mic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+      <div class="txt" id="heardText">来場者の声がここに表示されます</div>
+    </div>
+    <div class="prompt" id="prompt"><span class="card-ico"></span><span id="promptText">近づくか、カードをかざすと始まります</span></div>
+  </section>
+
+  <section class="pipeline">
+    <article class="pcard" id="pIn"><div class="label">① Input</div><h3>センサーと声（ハード → AI）</h3><ul id="inList"><li class="empty">人の接近・カード・声がここに出ます</li></ul></article>
+    <div class="arrow"></div>
+    <article class="pcard ai" id="pAi"><div class="label">② AI Decision</div><h3>生成AIの判断</h3><div id="aiBody" class="empty">AIの判断と、その根拠がここに出ます</div></article>
+    <div class="arrow"></div>
+    <article class="pcard" id="pOut"><div class="label">③ Output</div><h3>ハードへの命令（AI → ハード）</h3><ul id="outList"><li class="empty">AIが決めた動きがここに出ます</li></ul></article>
+  </section>
+
+  <section class="meterCard">
+    <div class="label">Purpose Meter</div>
+    <h3>来場目的メーター（受信 ⇄ 発信）</h3>
+    <div class="meter" id="meter"></div>
+    <div class="meterScore" id="meterScore">―</div>
+  </section>
+
+  <section class="history">
+    <div class="label">Today</div>
+    <h3>今日の来場者と、AIの判断</h3>
+    <div id="histList"><div class="empty">来場者ごとに、AIが判断した位置が並びます</div></div>
+  </section>
+</main>
+
+<div class="controls">
+  <button class="btn gold" id="btnStart">スタート</button>
+  <button class="btn ghost" id="btnStop">中断</button>
+  <form class="typed" id="typedForm" autocomplete="off">
+    <input id="typedInput" placeholder="声の代わりに文字で答える">
+    <button class="btn purple small" type="submit">送る</button>
+  </form>
+</div>
+
+<div class="overlay grad" id="gate">
+  <div>
+    <div class="label">TechHub Concierge</div>
+    <h1>120X</h1>
+    <p>ひゃくにじゅうエックス<br>カードをかざすと、生成AIが話を聞いて<br>メーターとゲートを動かします</p>
+    <div class="btns">
+      <button class="btn gold" id="gateConnect">ESP32とつないで起動</button>
+      <button class="btn ghost" id="gateSim">ESP32なしで起動（画面だけで試す）</button>
+    </div>
+    <p class="muted" style="color:#d9cdf0;font-size:12px;margin-top:18px">Bluetoothとマイクの許可を求められたら「許可」を押してください</p>
+  </div>
+</div>
+
+<div class="overlay" id="admin">
+  <div class="admin-head grad"><h2>120X 設定・管理</h2><button class="iconbtn" style="margin-left:auto" id="adminClose" aria-label="閉じる">&#10005;</button></div>
+  <div class="tabs" id="tabs">
+    <button data-tab="conn" class="on">接続・AI</button>
+    <button data-tab="visitors">来場者</button>
+    <button data-tab="guides">案内先</button>
+    <button data-tab="manual">手動操作</button>
+    <button data-tab="voice">声</button>
+    <button data-tab="log">ログ</button>
+  </div>
+  <div id="panes"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   120X TechHub Concierge  ― スマホアプリ
+   ・ESP32とBluetooth(BLE)でつながり、センサーの報告を受けて、命令を送る
+   ・Chromeの音声認識で聞き、音声合成で話す
+   ・会話と判断はGAS経由のGeminiが行う（つながらないときは台本モード）
+   ========================================================= */
+
+// ---------- 定数 ----------
+const SVC = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const RXU = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // スマホ→ESP32
+const TXU = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // ESP32→スマホ
+const ZONES = [
+  {name:'知る',    min:0,  max:19, color:'var(--z0)', hex:'#5B8DEF', led:'zone0', desc:'情報収集・話を聞きたい'},
+  {name:'見る',    min:20, max:39, color:'var(--z1)', hex:'#4FC3D9', led:'zone1', desc:'雰囲気や人を見に来た'},
+  {name:'触る',    min:40, max:59, color:'var(--z2)', hex:'#5CC28A', led:'zone2', desc:'技術に触れて試したい'},
+  {name:'相談する',min:60, max:79, color:'var(--z3)', hex:'#F5C518', led:'zone3', desc:'相談したい・一緒に考えたい'},
+  {name:'発信する',min:80, max:100,color:'var(--z4)', hex:'#B05BD6', led:'zone4', desc:'自分の話をしたい・共有したい'}
+];
+const zoneIndex = s => { for (let i=0;i<ZONES.length;i++) if (s<=ZONES[i].max) return i; return 4; };
+const DEFAULT_GUIDES = [
+  {name:'今日のイベント掲示板', place:'入口すぐ右の掲示板', zones:['知る','見る'], note:'今日の勉強会やイベントの予定がわかる'},
+  {name:'AIデモコーナー', place:'中央のテーブル', zones:['見る','触る'], note:'生成AIとハードのデモを見たり触ったりできる'},
+  {name:'3Dプリンタ・工作スペース', place:'奥の左', zones:['触る'], note:'試作や工作ができる'},
+  {name:'相談カウンター', place:'窓際のソファ席', zones:['相談する'], note:'コミュニティマネージャに相談できる'},
+  {name:'LT・発表スペース', place:'奥のモニター前', zones:['発信する'], note:'自分の取り組みを5分で話せる'}
+];
+const ABORT = new Error('ABORT');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- 設定（スマホに保存） ----------
+const DEF = {gasUrl:'', token:'', mode:'online', maxTurns:3, listenSec:9, rate:1.05, pitch:1.0, voice:'', useFan:false, nearAuto:true, presentHours:3};
+let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('x120_settings') || '{}'));
+const saveS = () => localStorage.setItem('x120_settings', JSON.stringify(S));
+
+// ---------- ログ ----------
+const LOGS = [];
+function log(...a){
+  const t = new Date().toLocaleTimeString('ja-JP');
+  const line = `${t}  ${a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ')}`;
+  LOGS.unshift(line); if (LOGS.length > 300) LOGS.pop();
+  console.log(line);
+  if (curTab === 'log' && $('#admin').classList.contains('show')) renderPane();
+}
+
+// =========================================================
+// Bluetooth（ESP32）
+// =========================================================
+const BLE = {
+  dev:null, rx:null, tx:null, connected:false, sim:false, q:Promise.resolve(), handlers:[], buf:'',
+  async connect(){
+    if (!navigator.bluetooth) throw new Error('このブラウザはBluetoothに対応していません。AndroidのChromeで開いてください');
+    this.dev = await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}]});
+    this.dev.addEventListener('gattserverdisconnected', () => this.onDisconnect());
+    await this.link();
+  },
+  async link(){
+    const server = await this.dev.gatt.connect();
+    const svc = await server.getPrimaryService(SVC);
+    this.rx = await svc.getCharacteristic(RXU);
+    this.tx = await svc.getCharacteristic(TXU);
+    await this.tx.startNotifications();
+    this.tx.addEventListener('characteristicvaluechanged', e => {
+      this.buf += new TextDecoder().decode(e.target.value);
+      const lines = this.buf.split('\n'); this.buf = lines.pop();
+      lines.map(l => l.trim()).filter(Boolean).forEach(l => this.emit(l));
+    });
+    this.connected = true; this.sim = false; UI.chips(); log('ESP32と接続しました');
+  },
+  async onDisconnect(){
+    this.connected = false; UI.chips(); log('ESP32との接続が切れました。再接続します…');
+    for (let i=0;i<6;i++){
+      await sleep(1500);
+      try { await this.link(); UI.toast('ESP32に再接続しました'); return; } catch(e){ log('再接続失敗', String(e)); }
+    }
+    UI.toast('ESP32に再接続できません。設定の「接続」からつなぎ直してください');
+  },
+  disconnect(){ try{ this.dev && this.dev.gatt.disconnect(); }catch(e){} },
+  send(cmd, quiet=false){
+    if (!quiet) UI.out(cmd);
+    if (!this.connected){ this.simulate(cmd); return Promise.resolve(); }
+    this.q = this.q.then(async () => {
+      try { await this.rx.writeValue(new TextEncoder().encode(cmd + '\n')); await sleep(35); }
+      catch(e){ log('送信失敗', cmd, String(e)); }
+    });
+    return this.q;
+  },
+  simulate(cmd){   // ESP32なしで試すときの「それらしい返事」
+    if (cmd.startsWith('dial:') && !cmd.includes('zero') && !cmd.includes('jog')) setTimeout(() => this.emit('done:dial'), 1400);
+    if (cmd === 'gate:open') setTimeout(() => this.emit('done:gate'), 900);
+  },
+  on(fn){ this.handlers.push(fn); },
+  emit(line){ log('ESP32 →', line); this.handlers.forEach(f => { try{ f(line); }catch(e){ log(String(e)); } }); }
+};
+
+// 進行のための細かい命令（画面の「③ Output」には出さない）
+const hk = (...cmds) => cmds.forEach(c => BLE.send(c, true));
+
+// ESP32からの特定の報告を待つ
+function waitFor(prefix, ms){
+  return new Promise(res => {
+    const fn = line => { if (line.startsWith(prefix)) { done(line); } };
+    const t = setTimeout(() => done(null), ms);
+    const done = v => { clearTimeout(t); BLE.handlers = BLE.handlers.filter(h => h !== fn); res(v); };
+    BLE.on(fn);
+  });
+}
+
+// =========================================================
+// 声：話す（音声合成）
+// =========================================================
+const Voice = {
+  voice:null, list:[], aborted:false,
+  init(){
+    const pick = () => {
+      this.list = speechSynthesis.getVoices().filter(v => (v.lang||'').toLowerCase().startsWith('ja'));
+      this.voice = this.list.find(v => v.name === S.voice) || this.list.find(v => /google/i.test(v.name)) || this.list[0] || null;
+    };
+    pick(); speechSynthesis.onvoiceschanged = pick;
+  },
+  toSpeech(t){ return String(t).replace(/120X/gi,'ひゃくにじゅうエックス').replace(/TechHub/gi,'テックハブ').replace(/LT/g,'エルティー').replace(/AI/g,'エーアイ'); },
+  speak(text){
+    return new Promise(res => {
+      this.aborted = false;
+      try { speechSynthesis.cancel(); } catch(e){}
+      const parts = this.toSpeech(text).split(/(?<=[。！？!?\n])/).map(s => s.trim()).filter(Boolean);
+      let i = 0;
+      const next = () => {
+        if (i >= parts.length || this.aborted){ UI.speaking(false); res(); return; }
+        const part = parts[i++];
+        const u = new SpeechSynthesisUtterance(part);
+        u.lang = 'ja-JP'; if (this.voice) u.voice = this.voice;
+        u.rate = Number(S.rate) || 1; u.pitch = Number(S.pitch) || 1;
+        let fin = false;
+        const done = () => { if (fin) return; fin = true; clearTimeout(t); next(); };
+        u.onend = done; u.onerror = done;
+        const t = setTimeout(done, 1800 + part.length * 300 / (Number(S.rate)||1));  // onendが来ない端末のための保険
+        UI.speaking(true);
+        speechSynthesis.speak(u);
+      };
+      next();
+    });
+  },
+  stop(){ this.aborted = true; try{ speechSynthesis.cancel(); }catch(e){} UI.speaking(false); }
+};
+
+// 画面に文字を出しながら話す（VIVANTのドラム風）
+async function say(text){
+  if (Flow.aborted) throw ABORT;
+  UI.say(text);
+  await Voice.speak(text);
+  if (Flow.aborted) throw ABORT;
+}
+
+// =========================================================
+// 声：聞く（音声認識）＋ 文字入力
+// =========================================================
+const Ear = {
+  rec:null, pending:null,
+  get supported(){ return !!(window.SpeechRecognition || window.webkitSpeechRecognition); },
+  listen(sec){
+    return new Promise(res => {
+      let settled = false, final = '', interim = '';
+      const end = v => {
+        if (settled) return; settled = true; clearTimeout(timer);
+        this.pending = null; try{ this.rec && this.rec.abort(); }catch(e){}
+        UI.listening(false); res((v||'').trim());
+      };
+      this.pending = end;
+      UI.listening(true); UI.heard('', true);
+      const timer = setTimeout(() => end(final || interim), (this.supported ? sec : 120) * 1000);
+      if (!this.supported) { UI.heard('（このブラウザは音声認識に未対応です。下の欄に文字で入力してください）', true); return; }
+      const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const r = new R(); this.rec = r;
+      r.lang = 'ja-JP'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+      r.onresult = e => {
+        interim = '';
+        for (let i=e.resultIndex;i<e.results.length;i++){
+          const x = e.results[i];
+          if (x.isFinal) final += x[0].transcript; else interim += x[0].transcript;
+        }
+        UI.heard(final + interim, !final);
+        if (final) end(final);
+      };
+      r.onerror = e => { log('音声認識エラー', e.error); if (e.error === 'not-allowed') UI.toast('マイクの使用を許可してください'); end(final || interim); };
+      r.onend = () => end(final || interim);
+      try { r.start(); } catch(e){ end(''); }
+    });
+  },
+  typed(text){ if (this.pending){ UI.heard(text, false); this.pending(text); return true; } return false; },
+  stop(){ if (this.pending) this.pending(''); }
+};
+
+// 質問して答えを聞く（聞き取れなければ1回だけ聞き直す）
+async function ask(question, {retry=true}={}){
+  if (question) await say(question);
+  for (let k=0; k<2; k++){
+    await sleep(250);
+    const a = await Ear.listen(Number(S.listenSec) || 9);
+    if (Flow.aborted) throw ABORT;
+    if (a){ UI.inp('声', `「${a}」`); return a; }
+    if (!retry || k === 1) break;
+    await say('すみません、もう一度お願いします。');
+  }
+  UI.inp('声', '（聞き取れませんでした）');
+  return '';
+}
+
+// =========================================================
+// AIとデータ：GAS（オンライン）と 台本モード（オフライン）
+// =========================================================
+const Api = {
+  lastOk:null,
+  async call(action, data={}){
+    if (S.mode === 'offline' || !S.gasUrl) return Local.call(action, data);
+    try {
+      const r = await this.post(action, data);
+      this.lastOk = true; UI.chips();
+      Local.sync(action, r);
+      return r;
+    } catch(e){
+      log('GAS失敗', action, String(e.message||e));
+      this.lastOk = false; UI.chips();
+      if (['checkin','register','chat'].includes(action)) UI.toast('AIにつながらないため、台本モードで続けます');
+      const r = await Local.call(action, data); r.fallback = true; return r;
+    }
+  },
+  async post(action, data, timeoutMs=20000){
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), timeoutMs);
+    try {
+      const res = await fetch(S.gasUrl, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify(Object.assign({action, token:S.token}, data)), signal:ctl.signal, redirect:'follow'});
+      const j = await res.json();
+      if (!j.ok) throw new Error(j.error || 'GASエラー');
+      return j;
+    } finally { clearTimeout(t); }
+  }
+};
+
+// ---- 台本モード（ネットにつながらなくても動く）とデータの控え ----
+const Local = {
+  get visitors(){ return JSON.parse(localStorage.getItem('x120_visitors') || '[]'); },
+  set visitors(v){ localStorage.setItem('x120_visitors', JSON.stringify(v)); },
+  get guides(){ return JSON.parse(localStorage.getItem('x120_guides') || 'null') || DEFAULT_GUIDES; },
+  set guides(g){ localStorage.setItem('x120_guides', JSON.stringify(g)); },
+  upsert(v){ const a = this.visitors.filter(x => x.uid !== v.uid); a.push(v); this.visitors = a; },
+  find(uid){ return this.visitors.find(v => v.uid === uid) || null; },
+  present(except){
+    const lim = Date.now() - (Number(S.presentHours)||3) * 3600e3;
+    return this.visitors.filter(v => v.uid !== except && v.consent && v.lastVisit && new Date(v.lastVisit).getTime() >= lim);
+  },
+  sync(action, r){
+    if (!r) return;
+    if (r.visitors) this.visitors = r.visitors;
+    if (r.guides) this.guides = r.guides;
+    if (r.visitor) this.upsert(r.visitor);
+  },
+  async call(action, d){
+    await sleep(500 + Math.random()*500);   // 考えている感じを出す
+    const now = new Date().toISOString();
+    switch(action){
+      case 'ping': return {ok:true, model:'台本モード'};
+      case 'state': return {ok:true, visitors:this.visitors, guides:this.guides};
+      case 'logs': return {ok:true, logs:[]};
+      case 'checkin': {
+        const v = this.find(d.uid);
+        if (!v) return {ok:true, known:false, uid:d.uid};
+        const days = v.lastVisit ? Math.floor((Date.now() - new Date(v.lastVisit).getTime())/864e5) : null;
+        v.visitCount = (v.visitCount||0) + 1; v.lastVisit = now; this.upsert(v);
+        const mem = v.summary ? `前回は「${v.summary}」のお話でしたね。` : (v.tags && v.tags.length ? `${v.tags[0]}の話、覚えていますよ。` : '');
+        const again = days === 0 ? '今日2回目ですね。' : (days ? `${days}日ぶりですね。` : '');
+        return {ok:true, known:true, visitor:v, daysSince:days, say:`${v.name}さん、おかえりなさい！${again}${mem}今日はどんな目的で来ましたか？`};
+      }
+      case 'register': {
+        const name = roughName(d.nameText), tags = roughTags(d.interestText), consent = roughYes(d.consentText);
+        const v = {uid:d.uid, name, tags, consent, summary:'', lastZone:'', lastScore:null, visitCount:1, firstVisit:now, lastVisit:now, keep:false, note:''};
+        this.upsert(v);
+        return {ok:true, visitor:v, say:`${name}さん、登録しました！今日はどんな目的で来ましたか？`};
+      }
+      case 'chat': return this.chat(d);
+      case 'updateVisitor': {
+        const v = this.find(d.uid); if (!v) return {ok:true};
+        const f = d.fields || {};
+        ['name','summary','note'].forEach(k => { if (f[k] !== undefined) v[k] = f[k]; });
+        if (f.tags !== undefined) v.tags = [].concat(f.tags);
+        if (f.consent !== undefined) v.consent = !!f.consent;
+        if (f.keep !== undefined) v.keep = !!f.keep;
+        if (f.present === true) v.lastVisit = now;
+        if (f.present === false) v.lastVisit = '';
+        this.upsert(v); return {ok:true, visitor:v};
+      }
+      case 'deleteVisitor': this.visitors = this.visitors.filter(v => v.uid !== d.uid); return {ok:true};
+      case 'reset': {
+        const today = new Date().toDateString();
+        let a = this.visitors;
+        if (d.mode === 'present') a = a.map(v => Object.assign(v, {lastVisit:''}));
+        if (d.mode === 'today') a = a.filter(v => v.keep || new Date(v.firstVisit).toDateString() !== today);
+        if (d.mode === 'all') a = a.filter(v => v.keep);
+        this.visitors = a; return {ok:true, visitors:a};
+      }
+      case 'saveGuides': this.guides = d.guides; return {ok:true, guides:d.guides};
+    }
+    return {ok:false, error:'unknown'};
+  },
+  chat(d){
+    const v = this.find(d.uid) || {name:'ゲスト', tags:[]};
+    const userText = d.log.filter(m => m.who === '来場者').map(m => m.text).join(' ');
+    const rules = [
+      [10, /情報|知り|聞き|勉強|学|動向|ニュース|最新|調べ|インプット/],
+      [30, /見学|見に|見て|雰囲気|どんな人|のぞ|覗|ぶらっと|なんとなく/],
+      [50, /触|試|体験|動か|使って|使い|作|いじ|プログラム|電子工作/],
+      [70, /相談|困|悩|課題|一緒に考|アドバイス|わからない|教えてほし/],
+      [90, /話したい|発表|共有|紹介したい|LT|伝え|広め|見せたい|しゃべ/]
+    ];
+    const hits = rules.filter(r => r[1].test(userText));
+    const evidence = [];
+    hits.forEach(r => { const m = userText.match(r[1]); if (m) evidence.push(m[0]); });
+    if (!hits.length && d.turn < d.maxTurns)
+      return {ok:true, done:false, say:`なるほど。${v.name}さん、今日は話を聞きたい気分ですか？それとも、試したり話したりしたい気分ですか？`};
+    let score = hits.length ? Math.round(hits.reduce((s,r) => s + r[0], 0) / hits.length) : 45;
+    score = Math.max(0, Math.min(100, score + Math.round((Math.random()-.5)*8)));
+    const zi = zoneIndex(score), zone = ZONES[zi].name;
+    const guide = this.guides.find(g => (g.zones||[]).includes(zone)) || null;
+    const pres = this.present(d.uid);
+    const tagSet = new Set(v.tags || []);
+    const intro = pres.find(p => (p.tags||[]).some(t => tagSet.has(t))) ||
+                  pres.find(p => p.lastZone && ((zi <= 1 && /発信|相談/.test(p.lastZone)) || (zi >= 3 && /知る|見る/.test(p.lastZone)))) || pres[0] || null;
+    const prev = v.lastZone;
+    let s = `${v.name}さんの今日は「${zone}」ですね。`;
+    if (prev && prev !== zone) s = `前回の「${prev}」から、今日は「${zone}」ですね。`;
+    if (guide) s += `${guide.name}が${guide.place}にありますよ。`;
+    if (intro) s += `ちなみに今、${intro.name}さんが来ています。ぜひ声をかけてみてください。`;
+    const vv = this.find(d.uid);
+    if (vv){ vv.lastZone = zone; vv.lastScore = score; vv.summary = userText.slice(0, 24); vv.lastVisit = new Date().toISOString(); this.upsert(vv); }
+    return {ok:true, done:true, say:s,
+      purpose:{score, zone, zoneIndex:zi, reason:hits.length ? '話した言葉から判断しました' : 'はっきりしないので真ん中にしました', evidence:evidence.slice(0,3)},
+      guide: guide ? {name:guide.name, place:guide.place, why:'今日の目的に合いそう'} : null,
+      introduce: intro ? {name:intro.name, tags:intro.tags, why:'話が合いそう'} : null,
+      excitement: Math.min(100, 40 + userText.length), face: score >= 60 ? 'wow' : 'smile', previousZone: prev || null, visitor: vv};
+  }
+};
+function roughName(t){ return String(t||'ゲスト').replace(/(私は|僕は|わたしは|ぼくは|俺は|です|と申します|といいます|って呼んでください|と呼んでください|。|、|\s)/g,'').slice(0,12) || 'ゲスト'; }
+function roughTags(t){ const s = String(t||'').replace(/(です|かな|ですね|。|、|とか|に興味があります|が気になります|が気になってます)/g,' ').trim(); return s ? [s.split(/\s+/)[0].slice(0,10)] : []; }
+function roughYes(t){ t = String(t||''); if (/だめ|ダメ|いや|嫌|いいえ|NG|やめ|控え/i.test(t)) return false; return /いい|OK|オッケー|はい|どうぞ|大丈夫|ぜひ|もちろん/i.test(t); }
+
+// =========================================================
+// 画面
+// =========================================================
+const UI = {
+  typer:null,
+  init(){
+    $('#wave').innerHTML = Array.from({length:22}, () => '<span></span>').join('');
+    this.drawMeter(null);
+    this.chips(); this.mode();
+    setInterval(() => {
+      const on = $('#stage').classList.contains('speaking');
+      document.querySelectorAll('#wave span').forEach(s => s.style.height = on ? (6 + Math.random()*28) + 'px' : '4px');
+    }, 110);
+  },
+  chips(){
+    const hw = $('#chipHw');
+    hw.className = 'chip ' + (BLE.connected ? 'ok' : (BLE.sim ? 'warn' : 'ng'));
+    hw.lastChild.textContent = BLE.connected ? 'ESP32 接続中' : (BLE.sim ? 'ESP32なし（画面だけ）' : 'ESP32 未接続');
+    const ai = $('#chipAi');
+    const off = S.mode === 'offline' || !S.gasUrl;
+    ai.className = 'chip ' + (off ? 'warn' : (Api.lastOk === false ? 'ng' : 'ok'));
+    ai.lastChild.textContent = off ? '台本モード' : (Api.lastOk === false ? 'AI 応答なし' : 'Gemini');
+  },
+  mode(){ $('#modeBadge').innerHTML = (S.mode === 'offline' || !S.gasUrl) ? '<span class="badge">台本モード</span>' : ''; },
+  say(text){
+    const el = $('#sayText'); clearInterval(this.typer);
+    const chars = [...String(text)]; let i = 0; el.innerHTML = '<span class="cursor"></span>';
+    this.typer = setInterval(() => {
+      i = Math.min(chars.length, i + 1);
+      el.innerHTML = esc(chars.slice(0,i).join('')) + (i < chars.length ? '<span class="cursor"></span>' : '');
+      if (i >= chars.length) clearInterval(this.typer);
+    }, 85);
+  },
+  speaking(on){ $('#stage').classList.toggle('speaking', on); },
+  listening(on){ $('#heard').classList.toggle('listening', on); if (on) this.prompt('お話しください（マイクで聞いています）', false); else if ($('#promptText').textContent.startsWith('お話しください')) this.prompt('', false); },
+  heard(t, interim){
+    const el = $('#heardText');
+    el.textContent = t || (interim ? '…' : '');
+    el.classList.toggle('interim', !!interim);
+  },
+  prompt(t, card=false){ $('#promptText').textContent = t; $('#prompt').classList.toggle('blink', card); $('#prompt .card-ico').style.display = card ? '' : 'none'; },
+  active(id){ ['pIn','pAi','pOut'].forEach(x => $('#'+x).classList.toggle('active', x === id)); },
+  clearPipeline(){
+    $('#inList').innerHTML = ''; $('#outList').innerHTML = '';
+    $('#aiBody').className = ''; $('#aiBody').innerHTML = '<span class="muted">まだ判断していません</span>';
+  },
+  inp(kind, text){
+    const ul = $('#inList'); ul.querySelector('.empty')?.remove();
+    ul.insertAdjacentHTML('beforeend', `<li><b>${esc(kind)}</b><span>${esc(text)}</span></li>`);
+    while (ul.children.length > 7) ul.firstElementChild.remove();
+    this.active('pIn');
+  },
+  thinking(on, what='考え中'){
+    if (on){
+      $('#aiBody').innerHTML = `<div class="thinking"><span class="dots"><span></span><span></span><span></span></span>${esc(what)}…</div>`;
+      this.active('pAi');
+    }
+  },
+  aiNote(text){ $('#aiBody').innerHTML = `<div class="muted">${esc(text)}</div>`; this.active('pAi'); },
+  decision(r){
+    const p = r.purpose, z = ZONES[zoneIndex(p.score)];
+    const prev = r.previousZone && r.previousZone !== z.name ? `<div class="muted">前回：${esc(r.previousZone)} → 今回：${esc(z.name)}</div>` : '';
+    $('#aiBody').innerHTML = `<div class="decision">
+      <div class="zonebig"><span class="z" style="color:${z.hex}">${esc(z.name)}</span><span class="s">${p.score} / 100</span>${r.fallback ? '<span class="badge">台本</span>' : ''}</div>
+      ${prev}
+      <div><span class="muted">理由：</span>${esc(p.reason || '')}</div>
+      ${p.evidence && p.evidence.length ? `<div class="evi">${p.evidence.map(e => `<span>「${esc(e)}」</span>`).join('')}</div>` : ''}
+      ${r.guide ? `<div><span class="muted">案内：</span><b>${esc(r.guide.name)}</b>（${esc(r.guide.place||'')}）</div>` : ''}
+      ${r.introduce ? `<div><span class="muted">紹介：</span><b>${esc(r.introduce.name)}さん</b> ${esc(r.introduce.why||'')}</div>` : '<div class="muted">紹介：今は該当する在館者なし</div>'}
+      <div class="muted">意欲：${r.excitement ?? '-'} ／ 表情：${esc(r.face||'smile')}</div>
+    </div>`;
+    this.active('pAi');
+  },
+  out(cmd){
+    const label = cmdLabel(cmd); if (!label) return;
+    const ul = $('#outList'); ul.querySelector('.empty')?.remove();
+    ul.insertAdjacentHTML('beforeend', `<li><b>${esc(label[0])}</b><span>${esc(label[1])}</span><code>${esc(cmd)}</code></li>`);
+    while (ul.children.length > 8) ul.firstElementChild.remove();
+    this.active('pOut');
+  },
+  drawMeter(score){
+    const W=320,H=180,cx=160,cy=160,R=130,w=26;
+    const arc = (a0,a1) => { const p = a => [cx + R*Math.cos(a), cy - R*Math.sin(a)];
+      const [x0,y0]=p(a0),[x1,y1]=p(a1); return `M${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1}`; };
+    let s = `<svg viewBox="0 0 ${W} ${H}">`;
+    ZONES.forEach((z,i) => {
+      const a0 = Math.PI - (z.min/100)*Math.PI, a1 = Math.PI - (Math.min(100, z.max+1)/100)*Math.PI;
+      s += `<path d="${arc(a0,a1)}" stroke="${z.hex}" stroke-width="${w}" fill="none" opacity="${score==null||zoneIndex(score)===i?1:.35}"/>`;
+      const am = (a0+a1)/2, lx = cx + (R-36)*Math.cos(am), ly = cy - (R-36)*Math.sin(am);
+      s += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="12" font-weight="700" fill="#3D3550">${z.name}</text>`;
+    });
+    s += `<text x="${cx-R}" y="${cy+16}" text-anchor="middle" font-size="10" fill="#7A7190">受信</text><text x="${cx+R}" y="${cy+16}" text-anchor="middle" font-size="10" fill="#7A7190">発信</text>`;
+    const ang = score == null ? 90 : 180 - score*1.8;
+    s += `<g id="needle" style="transform-origin:${cx}px ${cy}px;transition:transform 1.6s cubic-bezier(.3,1.3,.5,1);transform:rotate(${90-ang}deg)">
+          <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-R+8}" stroke="#2E1950" stroke-width="5" stroke-linecap="round"/></g>
+          <circle cx="${cx}" cy="${cy}" r="9" fill="#2E1950"/><circle cx="${cx}" cy="${cy}" r="4" fill="#F5C518"/></svg>`;
+    $('#meter').innerHTML = s;
+    if (score == null){ $('#meterScore').innerHTML = '―'; return; }
+  },
+  meter(score){
+    this.drawMeter(this.lastScore ?? null);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const n = document.querySelector('#needle'); const ang = 180 - score*1.8;
+      if (n) n.style.transform = `rotate(${90-ang}deg)`;
+      document.querySelectorAll('#meter path').forEach((p,i) => p.setAttribute('opacity', zoneIndex(score)===i ? 1 : .35));
+    }));
+    this.lastScore = score;
+    $('#meterScore').innerHTML = `<span>${score}</span> ／ 100　${ZONES[zoneIndex(score)].name}`;
+  },
+  history(){
+    const h = JSON.parse(localStorage.getItem('x120_history') || '[]');
+    const el = $('#histList');
+    if (!h.length){ el.innerHTML = '<div class="empty">来場者ごとに、AIが判断した位置が並びます</div>'; return; }
+    el.innerHTML = h.slice(0,8).map(x => `<div class="hrow"><span class="n">${esc(x.name)}さん</span><div class="hbar"><i style="left:${x.score}%"></i></div><span>${esc(x.zone)} ${x.score}</span></div>`).join('')
+      + `<div class="muted">同じロボットでも、話した内容によってAIの判断（針の位置・案内・紹介）が変わります</div>`;
+  },
+  addHistory(name, p){
+    const h = JSON.parse(localStorage.getItem('x120_history') || '[]');
+    h.unshift({name, score:p.score, zone:p.zone, t:Date.now()});
+    localStorage.setItem('x120_history', JSON.stringify(h.slice(0,30)));
+    this.history();
+  },
+  toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(this._tt); this._tt = setTimeout(() => el.classList.remove('show'), 3200); }
+};
+
+function cmdLabel(cmd){
+  const [k, v=''] = cmd.split(/:(.*)/s);
+  const ledName = {off:'消灯', idle:'待機（白）', hello:'あいさつ（水色）', think:'考え中（紫で点滅）', ok:'OK（緑）', error:'エラー（赤）',
+    zone0:'知る（青）', zone1:'見る（水色）', zone2:'触る（緑）', zone3:'相談する（黄）', zone4:'発信する（赤紫）'};
+  const face = {idle:'ふつう', smile:'笑顔', think:'考え中', wow:'驚き', sleep:'おやすみ'};
+  const beep = {ok:'ピッ', card:'ピッ', wait:'ピピピ（待って）', fanfare:'ファンファーレ', error:'ブー'};
+  switch(k){
+    case 'dial': if (v === 'zero') return ['針','ゼロ合わせ']; if (v.startsWith('jog')) return ['針','微調整 ' + v.slice(4)];
+                 return ['針', `${v} の位置へ（${ZONES[zoneIndex(+v)].name}）`];
+    case 'gate': return ['ゲート', v === 'close' ? '閉じる' : '開く（5秒後に自動で閉じる）'];
+    case 'led': return ['LED', ledName[v] || v];
+    case 'face': return ['表情', face[v] || v];
+    case 'beep': return ['ブザー', beep[v] || v];
+    case 'fan': return ['ファン', `強さ ${v}%`];
+    case 'text': return ['名札', v];
+    case 'near': return null;
+    default: return ['命令', cmd];
+  }
+}
+
+// =========================================================
+// 体験の流れ
+// =========================================================
+const Flow = {
+  busy:false, aborted:false, cardWaiter:null,
+  waitCard(ms){
+    return new Promise(res => {
+      const t = setTimeout(() => { this.cardWaiter = null; res(null); }, ms);
+      this.cardWaiter = uid => { clearTimeout(t); this.cardWaiter = null; res(uid); };
+    });
+  },
+  onEsp(line){
+    if (line.startsWith('card:')){
+      const uid = line.slice(5).trim().toUpperCase();
+      if (this.cardWaiter) this.cardWaiter(uid);
+      else if (!this.busy) this.run('card', uid);
+      else hk('beep:wait');
+    } else if (line.startsWith('near:') && /^\d+$/.test(line.slice(5))){
+      if (!this.busy && S.nearAuto) this.run('near', null, +line.slice(5));
+    }
+  },
+  abort(){
+    if (!this.busy) return;
+    this.aborted = true; Voice.stop(); Ear.stop(); if (this.cardWaiter) this.cardWaiter(null);
+    UI.toast('中断しました');
+  },
+
+  async run(trigger, cardUid=null, dist=null){
+    if (this.busy) return;
+    this.busy = true; this.aborted = false;
+    $('#btnStart').disabled = true;
+    UI.clearPipeline();
+    try {
+      hk('near:off');
+      if (trigger === 'near') UI.inp('人感', `超音波センサーが ${dist} cm 先に人を検知`);
+      if (trigger === 'button') UI.inp('操作', 'スタートボタン');
+      hk('dial:0'); hk('led:hello'); hk('face:wow'); hk('text:WELCOME');
+
+      // ---- 1. カード ----
+      let uid = cardUid;
+      if (!uid){
+        UI.prompt('カードをかざしてください', true);
+        await say('ようこそTechHubへ！受付の120Xです。カードをかざしてください。');
+        uid = await this.waitCard(30000);
+        if (this.aborted) throw ABORT;
+        if (!uid){ await say('またいつでも、声をかけてくださいね。'); return; }
+      }
+      UI.inp('カード', uid);
+      UI.prompt('', false);
+      hk('led:think'); hk('face:think');
+      UI.thinking(true, 'カードの持ち主を確認中');
+      const ci = await Api.call('checkin', {uid});
+      if (this.aborted) throw ABORT;
+
+      // ---- 2. 登録 or あいさつ ----
+      let visitor, opening, maxTurns = Number(S.maxTurns) || 3;
+      hk('led:hello'); hk('face:smile');
+      if (!ci.known){
+        UI.inp('判定', '未登録のカード → 登録へ');
+        UI.aiNote('初めてのカードなので、名前・興味・紹介してよいかを聞きます');
+        await say('はじめまして！このカードはまだ登録されていないので、登録させてください。');
+        const nameText = await ask('まず、お名前を教えてください。呼び名で大丈夫です。');
+        const interestText = await ask('ありがとうございます。最近気になっている技術やテーマを、ひとつ教えてください。');
+        const consentText = await ask('最後に、ほかの来場者の方に、あなたのことを紹介してもいいですか？');
+        hk('led:think'); hk('face:think');
+        UI.thinking(true, '話した言葉から、名前・興味・紹介の可否を読み取り中');
+        const rg = await Api.call('register', {uid, nameText, interestText, consentText});
+        if (this.aborted) throw ABORT;
+        visitor = rg.visitor; opening = rg.say;
+        UI.aiNote(`登録：${visitor.name}さん ／ 興味：${(visitor.tags||[]).join('・') || '―'} ／ 紹介：${visitor.consent ? 'OK' : 'NG'}${rg.fallback ? '（台本モード）' : ''}`);
+        maxTurns = Math.max(1, maxTurns - 1);
+        hk('led:hello'); hk('face:smile'); hk('beep:ok');
+      } else {
+        visitor = ci.visitor; opening = ci.say;
+        UI.inp('判定', `登録済み：${visitor.name}さん（${visitor.visitCount}回目${ci.daysSince != null ? '・' + (ci.daysSince === 0 ? '今日2回目' : ci.daysSince + '日ぶり') : ''}）`);
+        UI.aiNote(visitor.summary ? `前回の話「${visitor.summary}」を覚えています` : '登録済みの来場者です');
+      }
+      hk('text:' + asciiName(visitor));
+
+      // ---- 3. 会話（目的を聞く） ----
+      const convo = [{who:'120X', text:opening}];
+      let answer = await ask(opening);
+      let turn = 1, result = null;
+      while (true){
+        convo.push({who:'来場者', text: answer || '（無言）'});
+        hk('led:think'); hk('face:think');
+        UI.thinking(true, turn >= maxTurns ? '来場目的を判定中' : '返事を考え中');
+        const r = await Api.call('chat', {uid, log:convo, turn, maxTurns});
+        if (this.aborted) throw ABORT;
+        if (r.done){ result = r; break; }
+        UI.aiNote('もう少し聞いてから判断します');
+        hk('led:hello'); hk('face:smile');
+        convo.push({who:'120X', text:r.say});
+        turn++;
+        answer = await ask(r.say);
+      }
+
+      // ---- 4. AIの判断で、ハードを動かす ----
+      await this.act(visitor, result);
+    } catch(e){
+      if (e !== ABORT){ log('エラー', String(e && e.message || e)); try{ await say('ごめんなさい、ちょっと調子が悪いみたいです。'); }catch(_){} }
+    } finally {
+      if (!this.aborted) await sleep(2500);
+      this.idle();
+    }
+  },
+
+  async act(visitor, r){
+    const p = r.purpose;
+    UI.decision(r);
+    await sleep(700);
+    BLE.send('dial:' + p.score);
+    UI.meter(p.score);
+    await waitFor('done:dial', 6000);
+    BLE.send('led:' + ZONES[zoneIndex(p.score)].led);
+    BLE.send('face:' + (r.face || 'smile'));
+    BLE.send('beep:' + ((r.excitement ?? 50) >= 70 ? 'fanfare' : 'ok'));
+    if (S.useFan && (r.excitement ?? 0) >= 40) BLE.send('fan:' + Math.min(100, Math.round(r.excitement)));
+    await say(r.say);
+    BLE.send('gate:open');
+    await say('ゲートを開けます。いってらっしゃい！');
+    UI.addHistory(visitor.name, p);
+    await waitFor('gate:closed', 6000);
+  },
+
+  idle(){
+    this.busy = false; this.aborted = false;
+    hk('led:idle', 'face:idle', 'text:120X', 'near:on');
+    UI.prompt('近づくか、カードをかざすと始まります', true);
+    UI.active(null);
+    $('#btnStart').disabled = false;
+  }
+};
+function asciiName(v){ return /^[\x20-\x7E]+$/.test(v.name || '') ? ('HELLO ' + v.name).slice(0,21) : 'WELCOME!'; }
+
+// =========================================================
+// 設定・管理画面
+// =========================================================
+let curTab = 'conn';
+function openAdmin(){ $('#admin').classList.add('show'); renderPane(); }
+function closeAdmin(){ $('#admin').classList.remove('show'); }
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  curTab = b.dataset.tab;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  renderPane();
+});
+
+async function renderPane(){
+  const P = $('#panes');
+  if (curTab === 'conn'){
+    P.innerHTML = `<div class="pane">
+      <div class="box"><h4>ESP32（Bluetooth）</h4>
+        <div class="row"><span class="chip ${BLE.connected?'ok':'ng'}" style="color:var(--ink);background:var(--lav)"><i></i>${BLE.connected?'接続中':'未接続'}</span>
+        <button class="btn purple small" id="aConnect">${BLE.connected?'つなぎ直す':'ESP32とつなぐ'}</button>
+        <button class="btn ghost small" id="aDisconnect">切断</button></div>
+        <label class="chk"><input type="checkbox" id="aNear" ${S.nearAuto?'checked':''}>人が近づいたら自動で声をかける（超音波センサー）</label>
+        <label class="chk"><input type="checkbox" id="aFan" ${S.useFan?'checked':''}>ファンを使う（配線している場合だけ）</label>
+      </div>
+      <div class="box"><h4>AI（GAS経由のGemini）</h4>
+        <label class="field">GASのウェブアプリURL<input id="aUrl" value="${esc(S.gasUrl)}" placeholder="https://script.google.com/macros/s/…/exec"></label>
+        <label class="field">合言葉（APP_TOKEN）<input id="aToken" value="${esc(S.token)}"></label>
+        <label class="field">モード<select id="aMode">
+          <option value="online" ${S.mode==='online'?'selected':''}>オンライン（Geminiが判断）</option>
+          <option value="offline" ${S.mode==='offline'?'selected':''}>台本モード（ネットなしで動く）</option></select></label>
+        <div class="row">
+          <label class="field" style="flex:1">会話の往復数（最大）<input id="aTurns" type="number" min="1" max="5" value="${S.maxTurns}"></label>
+          <label class="field" style="flex:1">在館とみなす時間（台本モード・時間）<input id="aHours" type="number" min="1" max="24" value="${S.presentHours}"></label>
+        </div>
+        <div class="row"><button class="btn gold small" id="aSave">保存</button><button class="btn ghost small" id="aPing">接続テスト</button><span id="aPingRes" class="muted"></span></div>
+        <p class="muted">GASが応答しないときは、自動で台本モードに切り替わって体験が止まらないようにしています。</p>
+      </div></div>`;
+    $('#aConnect').onclick = connectEsp;
+    $('#aDisconnect').onclick = () => { BLE.disconnect(); setTimeout(renderPane, 500); };
+    $('#aNear').onchange = e => { S.nearAuto = e.target.checked; saveS(); };
+    $('#aFan').onchange = e => { S.useFan = e.target.checked; saveS(); };
+    $('#aSave').onclick = () => {
+      S.gasUrl = $('#aUrl').value.trim(); S.token = $('#aToken').value.trim(); S.mode = $('#aMode').value;
+      S.maxTurns = Math.max(1, Math.min(5, +$('#aTurns').value || 3)); S.presentHours = +$('#aHours').value || 3;
+      saveS(); UI.chips(); UI.mode(); UI.toast('保存しました'); refreshState();
+    };
+    $('#aPing').onclick = async () => {
+      $('#aPingRes').textContent = '確認中…';
+      try { S.gasUrl = $('#aUrl').value.trim(); S.token = $('#aToken').value.trim();
+        const r = await Api.post('ping', {}, 30000);
+        $('#aPingRes').textContent = `OK：モデル ${r.model} ／ APIキー ${r.hasKey ? 'あり' : 'なし'}`;
+        Api.lastOk = true; UI.chips();
+      } catch(e){ $('#aPingRes').textContent = 'NG：' + (e.message || e); }
+    };
+  }
+
+  if (curTab === 'visitors'){
+    P.innerHTML = `<div class="pane"><div class="box"><h4>来場者</h4>
+      <div class="row"><button class="btn ghost small" id="vReload">最新にする</button>
+      <span class="muted">${S.mode==='offline'||!S.gasUrl ? '台本モードのデータ（このスマホの中）' : 'スプレッドシートの「visitors」と同じ内容'}</span></div>
+      <div class="row">
+        <button class="btn ghost small" data-reset="present">全員を「退館」にする</button>
+        <button class="btn ghost small" data-reset="today">今日の登録を消す</button>
+        <button class="btn ghost small" data-reset="all">固定以外を全部消す</button>
+      </div>
+      <p class="muted">「固定」にチェックした人は、リセットしても消えません（自分や協力者の仕込み用）。「在館」は、ほかの来場者に紹介される対象になっている状態です。</p>
+      </div><div id="vList" class="box"><div class="muted">読み込み中…</div></div></div>`;
+    $('#vReload').onclick = () => refreshState().then(renderPane);
+    P.querySelectorAll('[data-reset]').forEach(b => b.onclick = async () => {
+      const m = b.dataset.reset;
+      const msg = {present:'全員を退館扱いにします（登録は残ります）。', today:'今日登録した人を削除します（固定は残ります）。', all:'固定以外の来場者を全員削除します。'}[m];
+      if (!confirm(msg + 'よろしいですか？')) return;
+      await Api.call('reset', {mode:m}); await refreshState(); renderPane(); UI.toast('リセットしました');
+    });
+    renderVisitors();
+  }
+
+  if (curTab === 'guides'){
+    const gs = Local.guides;
+    P.innerHTML = `<div class="pane"><div class="box"><h4>案内先リスト</h4>
+      <p class="muted">AIは、来場目的のゾーンに合う案内先をこの中から選びます。デモの直前に「今日のイベント」などを足すと、案内が具体的になります。</p>
+      <div id="gList" style="display:grid;gap:10px"></div>
+      <div class="row"><button class="btn ghost small" id="gAdd">＋ 案内先を追加</button><button class="btn gold small" id="gSave">保存</button></div>
+      </div></div>`;
+    const list = $('#gList');
+    const row = g => `<div class="vcard gitem">
+      <input type="text" class="gName" placeholder="名前（例：3Dプリンタ）" value="${esc(g.name)}">
+      <input type="text" class="gPlace" placeholder="場所（例：奥の左）" value="${esc(g.place)}">
+      <input type="text" class="gNote" placeholder="ひとこと（例：試作ができる）" value="${esc(g.note)}">
+      <div class="zsel">${ZONES.map(z => `<label><input type="checkbox" value="${z.name}" ${(g.zones||[]).includes(z.name)?'checked':''}>${z.name}</label>`).join('')}
+      <button class="btn ghost small gDel" style="margin-left:auto">削除</button></div></div>`;
+    list.innerHTML = gs.map(row).join('');
+    $('#gAdd').onclick = () => { list.insertAdjacentHTML('beforeend', row({name:'',place:'',note:'',zones:[]})); bindDel(); };
+    const bindDel = () => list.querySelectorAll('.gDel').forEach(b => b.onclick = () => b.closest('.gitem').remove());
+    bindDel();
+    $('#gSave').onclick = async () => {
+      const guides = [...list.querySelectorAll('.gitem')].map(el => ({
+        name: el.querySelector('.gName').value.trim(), place: el.querySelector('.gPlace').value.trim(), note: el.querySelector('.gNote').value.trim(),
+        zones: [...el.querySelectorAll('.zsel input:checked')].map(c => c.value)})).filter(g => g.name);
+      Local.guides = guides;
+      await Api.call('saveGuides', {guides}); UI.toast('案内先を保存しました');
+    };
+  }
+
+  if (curTab === 'manual'){
+    const vs = Local.visitors;
+    P.innerHTML = `<div class="pane">
+      <div class="box"><h4>ESP32なしで体験を試す</h4>
+        <div class="row"><button class="btn purple small" id="mNear">人が近づいた</button>
+        <button class="btn purple small" id="mNew">新しいカードをかざす</button></div>
+        <label class="field">登録済みのカードをかざす<select id="mCard"><option value="">選んでください</option>${vs.map(v => `<option value="${esc(v.uid)}">${esc(v.name)}（${esc(v.uid)}）</option>`).join('')}</select></label>
+        <p class="muted">声の代わりに、画面下の欄に文字で答えても進められます。</p>
+      </div>
+      <div class="box"><h4>ハードを手で動かす</h4>
+        <div class="row">${[0,25,50,75,100].map(n => `<button class="btn ghost small" data-cmd="dial:${n}">針 ${n}</button>`).join('')}</div>
+        <div class="row"><button class="btn ghost small" data-cmd="dial:jog:-20">針 ◀ 少し</button><button class="btn ghost small" data-cmd="dial:jog:20">針 少し ▶</button>
+          <button class="btn gold small" data-cmd="dial:zero">今の位置をゼロにする</button></div>
+        <div class="row"><button class="btn ghost small" data-cmd="gate:open">ゲートを開く</button><button class="btn ghost small" data-cmd="gate:close">閉じる</button>
+          <button class="btn ghost small" data-cmd="beep:fanfare">ファンファーレ</button><button class="btn ghost small" data-cmd="fan:70">ファン</button></div>
+        <div class="row">${['idle','hello','think','zone0','zone1','zone2','zone3','zone4','off'].map(n => `<button class="btn ghost small" data-cmd="led:${n}">LED ${n}</button>`).join('')}</div>
+        <div class="row">${['idle','smile','think','wow','sleep'].map(n => `<button class="btn ghost small" data-cmd="face:${n}">顔 ${n}</button>`).join('')}</div>
+        <div class="row"><button class="btn purple small" data-cmd="selftest">動作確認（selftest）</button></div>
+        <form class="row" id="mFree"><input class="field" style="flex:1;padding:10px;border-radius:12px;border:1px solid var(--p300)" id="mCmd" placeholder="命令を直接入力（例：dial:42）"><button class="btn purple small">送る</button></form>
+      </div>
+      <div class="box"><h4>表示のリセット</h4>
+        <div class="row"><button class="btn ghost small" id="mHist">「今日の来場者」の表示を消す</button></div></div>
+      </div>`;
+    P.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => BLE.send(b.dataset.cmd));
+    $('#mFree').onsubmit = e => { e.preventDefault(); const c = $('#mCmd').value.trim(); if (c) BLE.send(c); $('#mCmd').value=''; };
+    $('#mNear').onclick = () => { closeAdmin(); BLE.emit('near:55'); };
+    $('#mNew').onclick = () => { closeAdmin(); BLE.emit('card:' + randomUid()); };
+    $('#mCard').onchange = e => { if (e.target.value){ closeAdmin(); BLE.emit('card:' + e.target.value); } };
+    $('#mHist').onclick = () => { localStorage.removeItem('x120_history'); UI.history(); UI.toast('消しました'); };
+  }
+
+  if (curTab === 'voice'){
+    Voice.init();
+    P.innerHTML = `<div class="pane"><div class="box"><h4>120Xの声</h4>
+      <label class="field">声の種類<select id="oVoice">${Voice.list.map(v => `<option ${Voice.voice && v.name===Voice.voice.name?'selected':''}>${esc(v.name)}</option>`).join('') || '<option>（日本語の声が見つかりません）</option>'}</select></label>
+      <label class="field">話す速さ <span id="oRateV">${S.rate}</span><input type="range" id="oRate" min="0.7" max="1.6" step="0.05" value="${S.rate}"></label>
+      <label class="field">声の高さ <span id="oPitchV">${S.pitch}</span><input type="range" id="oPitch" min="0.5" max="1.8" step="0.05" value="${S.pitch}"></label>
+      <label class="field">聞き取りの待ち時間（秒）<input type="number" id="oListen" min="4" max="20" value="${S.listenSec}"></label>
+      <div class="row"><button class="btn gold small" id="oTest">試しに話す</button><button class="btn ghost small" id="oMic">マイクを試す</button></div>
+      <div class="muted" id="oMicRes"></div>
+      <p class="muted">会場が騒がしいときは、スマホを口元に近づけるか、待ち時間を長めにしてください。聞き取れないときは画面下の欄に文字で入力しても進みます。</p>
+      </div></div>`;
+    $('#oVoice').onchange = e => { S.voice = e.target.value; saveS(); Voice.init(); };
+    $('#oRate').oninput = e => { S.rate = +e.target.value; $('#oRateV').textContent = S.rate; saveS(); };
+    $('#oPitch').oninput = e => { S.pitch = +e.target.value; $('#oPitchV').textContent = S.pitch; saveS(); };
+    $('#oListen').onchange = e => { S.listenSec = +e.target.value || 9; saveS(); };
+    $('#oTest').onclick = () => Voice.speak('こんにちは。TechHub受付の120Xです。今日はどんな目的で来ましたか？');
+    $('#oMic').onclick = async () => { $('#oMicRes').textContent = '何か話してください…'; const t = await Ear.listen(8); $('#oMicRes').textContent = t ? `聞き取れた言葉：「${t}」` : '聞き取れませんでした'; };
+  }
+
+  if (curTab === 'log'){
+    P.innerHTML = `<div class="pane"><div class="box"><h4>動作ログ</h4><div class="loglist">${esc(LOGS.join('\n')) || 'まだありません'}</div></div></div>`;
+  }
+}
+
+function renderVisitors(){
+  const el = $('#vList'); if (!el) return;
+  const vs = Local.visitors.slice().sort((a,b) => String(b.lastVisit).localeCompare(String(a.lastVisit)));
+  if (!vs.length){ el.innerHTML = '<div class="muted">まだ登録がありません。カードをかざすと登録できます。</div>'; return; }
+  const lim = Date.now() - (Number(S.presentHours)||3) * 3600e3;
+  el.innerHTML = vs.map(v => {
+    const present = v.lastVisit && new Date(v.lastVisit).getTime() >= lim;
+    return `<div class="vcard" data-uid="${esc(v.uid)}">
+      <div class="hd"><span>${esc(v.uid)}</span><span>${v.visitCount||0}回 ／ ${esc(v.lastZone||'―')} ${v.lastScore ?? ''}</span></div>
+      <input type="text" class="vName" value="${esc(v.name)}" placeholder="呼び名">
+      <input type="text" class="vTags" value="${esc((v.tags||[]).join('、'))}" placeholder="興味タグ（、区切り）">
+      <input type="text" class="vSum" value="${esc(v.summary||'')}" placeholder="前回の話の要約（次回のあいさつで使う）">
+      <div class="row">
+        <label class="chk"><input type="checkbox" class="vConsent" ${v.consent?'checked':''}>紹介OK</label>
+        <label class="chk"><input type="checkbox" class="vPresent" ${present?'checked':''}>在館</label>
+        <label class="chk"><input type="checkbox" class="vKeep" ${v.keep?'checked':''}>固定</label>
+        <button class="btn gold small vSave" style="margin-left:auto">保存</button><button class="btn ghost small vDel">削除</button>
+      </div></div>`;
+  }).join('');
+  el.querySelectorAll('.vcard').forEach(card => {
+    const uid = card.dataset.uid;
+    card.querySelector('.vSave').onclick = async () => {
+      const fields = {name: card.querySelector('.vName').value.trim(), tags: card.querySelector('.vTags').value.split(/[、,]/).map(s => s.trim()).filter(Boolean),
+        summary: card.querySelector('.vSum').value.trim(), consent: card.querySelector('.vConsent').checked,
+        keep: card.querySelector('.vKeep').checked, present: card.querySelector('.vPresent').checked};
+      await Api.call('updateVisitor', {uid, fields}); UI.toast('保存しました');
+    };
+    card.querySelector('.vDel').onclick = async () => {
+      if (!confirm('この来場者を削除しますか？')) return;
+      await Api.call('deleteVisitor', {uid}); Local.visitors = Local.visitors.filter(v => v.uid !== uid); renderVisitors();
+    };
+  });
+}
+
+async function refreshState(){
+  try { const r = await Api.call('state'); if (r.visitors) Local.visitors = r.visitors; if (r.guides) Local.guides = r.guides; } catch(e){}
+  if ($('#admin').classList.contains('show') && curTab === 'visitors') renderVisitors();
+}
+function randomUid(){ return Array.from({length:4}, () => Math.floor(Math.random()*256).toString(16).padStart(2,'0')).join('').toUpperCase(); }
+
+// =========================================================
+// 起動
+// =========================================================
+function unlockSpeech(){   // タップの直後に同期で呼ぶ（Androidは操作直後でないと声が出ない）
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch(e){}
+}
+async function unlockAudio(){
+  try { const s = await navigator.mediaDevices.getUserMedia({audio:true}); s.getTracks().forEach(t => t.stop()); } catch(e){ log('マイク許可なし', String(e)); }
+  try { if ('wakeLock' in navigator){ const lock = await navigator.wakeLock.request('screen');
+    document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible') try{ await navigator.wakeLock.request('screen'); }catch(e){} }); } } catch(e){}
+}
+async function connectEsp(){
+  try { await BLE.connect(); UI.toast('ESP32とつながりました'); hk('led:idle', 'face:idle', 'near:on'); }
+  catch(e){ UI.toast('ESP32とつながりませんでした：' + (e.message || e)); log('接続失敗', String(e)); }
+  UI.chips(); if ($('#admin').classList.contains('show')) renderPane();
+}
+
+$('#gateConnect').onclick = async () => { unlockSpeech(); $('#gate').classList.remove('show'); await connectEsp(); await unlockAudio(); start(); };
+$('#gateSim').onclick = async () => { unlockSpeech(); $('#gate').classList.remove('show'); BLE.sim = true; await unlockAudio(); UI.chips(); start(); };
+$('#btnAdmin').onclick = openAdmin;
+$('#adminClose').onclick = closeAdmin;
+$('#btnStart').onclick = () => Flow.run('button');
+$('#btnStop').onclick = () => Flow.abort();
+$('#typedForm').onsubmit = e => {
+  e.preventDefault(); const t = $('#typedInput').value.trim(); if (!t) return;
+  if (!Ear.typed(t)) UI.toast('今は聞き取り中ではありません'); $('#typedInput').value = '';
+};
+BLE.on(line => Flow.onEsp(line));
+
+function start(){
+  UI.history();
+  Flow.idle();
+  UI.say('こんにちは。TechHub受付の120Xです。');
+  refreshState();
+  if (S.mode === 'online' && S.gasUrl){
+    Api.call('ping').then(r => log('GAS ping', r.model || ''));
+    setInterval(() => { if (!Flow.busy) Api.post('ping', {}).then(() => { Api.lastOk = true; UI.chips(); }).catch(() => { Api.lastOk = false; UI.chips(); }); }, 5*60*1000);
+  }
+}
+
+Voice.init();
+UI.init();
+$('#gate').classList.add('show');
+</script>
+</body>
+</html>
